@@ -1,0 +1,40 @@
+{
+  "name": "api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cd ../.. && bun --env-file=.env.local --watch apps/api/src/server.ts",
+    "start": "node --experimental-strip-types src/server.ts",
+    "build": "tsc --noEmit",
+    "check-types": "tsc --noEmit",
+    "lint": "echo \"No eslint config wired yet for apps/api\"",
+    "ingest:kb": "node --experimental-strip-types src/scripts/ingest-kb.ts",
+    "eval": "cd ../.. && bun --env-file=.env.local apps/api/src/scripts/eval-agent.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1198.0",
+    "@aws-sdk/s3-presigned-post": "^3.1198.0",
+    "@aws-sdk/s3-request-presigner": "^3.1198.0",
+    "@google/genai": "^3.12.0",
+    "@hono/node-server": "^2.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@neon/env": "^2.2.2",
+    "@neon/functions": "^0.12.1",
+    "@neon/realtime": "^0.3.1",
+    "@neon/realtime-drizzle": "^0.3.0",
+    "@repo/db": "workspace:*",
+    "@repo/shared": "workspace:*",
+    "dotenv": "^18.0.10",
+    "files-sdk": "^3.3.2",
+    "hono": "^5.0.6",
+    "mammoth": "^1.13.1",
+    "unpdf": "^3.1.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "*",
+    "@types/node": "^26.6.12",
+    "typescript": "7.1.2"
+  }
+}

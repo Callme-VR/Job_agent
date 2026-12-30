@@ -11,6 +11,13 @@ node_modules
 .env.development.local
 .env.test.local
 .env.production.local
+!.env.example
+
+# Neon CLI local link
+.neon
+
+# Temp clone artifact (if present)
+.turbo-clone-temp
 
 # Testing
 coverage

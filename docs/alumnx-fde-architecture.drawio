@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-29T10:05:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="alumnx-fde-arch-v2" name="Alumnx AI FDE Final Architecture">
+    <mxGraphModel adaptiveColors="auto" dx="1180" dy="930" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1180" pageHeight="930" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Alumnx AI Labs — AI FDE Talent Hunt Architecture&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#cbd5e1&quot;&gt;Turborepo (bun) · Next.js 16 (apps/web) · Hono API on Neon Functions (apps/api · aws-us-east-2) · Lakebase Postgres, Search, Storage &amp;amp; Realtime · Gemini · Alumnx MCP&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0f172a;strokeColor=#0f172a;fontColor=#ffffff;fontSize=17;fontStyle=1;align=center;verticalAlign=middle;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="16" width="1140" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="b1" value="1. Client Layer (Browser — No Secrets, No Direct MCP Calls)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=5;fontStyle=1;fontSize=12;fontColor=#1d4ed8;pointerEvents=0;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="20" y="82" width="1140" height="106" as="geometry"/>
+        </mxCell>
+        <mxCell id="user" value="&lt;b&gt;User / Evaluator&lt;/b&gt;&lt;br&gt;&lt;small&gt;Signed httpOnly Cookie&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=1.5;fontSize=13;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="45" y="112" width="210" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="chat_ui" value="&lt;b&gt;WhatsApp Chat UI ( / )&lt;/b&gt;&lt;br&gt;&lt;small&gt;Sessions · PDF/DOCX Upload · Job Cards · Feedback · Cost Pill&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=1.5;fontSize=13;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="305" y="112" width="405" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dash_ui" value="&lt;b&gt;Analytics Dashboard ( /dashboard )&lt;/b&gt;&lt;br&gt;&lt;small&gt;Categories · Human vs AI Sentiment · Token/Cost Trend · Drilldown&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=1.5;fontSize=13;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="745" y="112" width="390" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="b2" value="2. Hono API Server — Neon Functions (apps/api · Node.js 24 · aws-us-east-2) via Next.js /api/* Server Proxy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2ff;strokeColor=#6366f1;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=5;fontStyle=1;fontSize=12;fontColor=#4338ca;pointerEvents=0;arcSize=5;" vertex="1" parent="1">
+          <mxGeometry x="20" y="206" width="1140" height="354" as="geometry"/>
+        </mxCell>
+        <mxCell id="api_conv" value="&lt;b&gt;/api/conversations&lt;/b&gt;&lt;br&gt;&lt;small&gt;History &amp;amp; Cost Rollup&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="45" y="236" width="190" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="api_chat" value="&lt;b&gt;POST /api/chat&lt;/b&gt;&lt;br&gt;&lt;small&gt;Multi-Turn Agent Turn&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="255" y="236" width="190" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="api_upload" value="&lt;b&gt;POST /api/resumes/upload&lt;/b&gt;&lt;br&gt;&lt;small&gt;≤4 MB · MIME/Magic Check&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="465" y="236" width="215" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="api_resdel" value="&lt;b&gt;/api/resumes/[id]&lt;/b&gt;&lt;br&gt;&lt;small&gt;Presigned GET · Delete&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="700" y="236" width="175" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="api_fb" value="&lt;b&gt;POST /api/feedback&lt;/b&gt;&lt;br&gt;&lt;small&gt;Human Provided Vote&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="895" y="236" width="115" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="api_ana" value="&lt;b&gt;/api/analytics&lt;/b&gt;&lt;br&gt;&lt;small&gt;KPIs &amp;amp; Charts&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="1028" y="236" width="110" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="b3" value="Agent Orchestration &amp; Telemetry (apps/api/src/lib/ai &amp; apps/api/src/lib/mcp)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=1.2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=11;fontColor=#b45309;pointerEvents=0;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="45" y="308" width="1093" height="232" as="geometry"/>
+        </mxCell>
+        <mxCell id="router" value="&lt;b&gt;1. Intent Router&lt;/b&gt;&lt;br&gt;&lt;small&gt;Gemini Flash + Zod&lt;br&gt;5 Question Categories&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d97706;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="65" y="336" width="190" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="rag" value="&lt;b&gt;2a. KB Hybrid Search&lt;/b&gt;&lt;br&gt;&lt;small&gt;Vector + BM25 Top-K&lt;br&gt;Relevance Gate (Abstain)&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d97706;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="278" y="336" width="195" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="parser" value="&lt;b&gt;2b. Resume Analyzer&lt;/b&gt;&lt;br&gt;&lt;small&gt;unpdf · mammoth&lt;br&gt;Skills, Exp, Roles JSON&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d97706;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="496" y="336" width="195" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="mcp" value="&lt;b&gt;2c. Server MCP Client&lt;/b&gt;&lt;br&gt;&lt;small&gt;ALLOW: resume &amp;amp; keyword&lt;/small&gt;&lt;br&gt;&lt;font color=&quot;#b91c1c&quot;&gt;&lt;small&gt;&lt;b&gt;BLOCK: post_job&lt;/b&gt;&lt;/small&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#dc2626;strokeWidth=1.6;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="714" y="336" width="205" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="sent" value="&lt;b&gt;5. AI Sentiment Eval&lt;/b&gt;&lt;br&gt;&lt;small&gt;@neon/functions waitUntil()&lt;br&gt;Only If No Human Vote&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d97706;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="942" y="336" width="178" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="composer" value="&lt;b&gt;4. Grounded Response Composer&lt;/b&gt;&lt;br&gt;&lt;small&gt;KB Facts Only (Abstain If Missing)&lt;br&gt;WhatsApp Reply + Cards + Reply Cost&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.8;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="65" y="446" width="320" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="reranker" value="&lt;b&gt;3. In-Memory Job Filter &amp;amp; Reranker&lt;/b&gt;&lt;br&gt;&lt;small&gt;Dedup URL · Score 0–100 · Fit Reason + Highlight Skills&lt;br&gt;No Jobs Catalog Stored in DB&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.8;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="415" y="446" width="340" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="meter" value="&lt;b&gt;Telemetry: callGeminiLogged()&lt;/b&gt;&lt;br&gt;&lt;small&gt;Wraps Every Gemini Call · Pricing Map (USD)&lt;br&gt;Stage · Tokens (In/Out) · Cost · Latency (Query &amp;amp; Conv)&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=1.8;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="785" y="446" width="335" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="b4" value="3. Neon Backend (Region: aws-us-east-2 — Postgres, Lakebase Search, Private Storage &amp; Realtime)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=5;fontStyle=1;fontSize=12;fontColor=#047857;pointerEvents=0;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="582" width="1140" height="142" as="geometry"/>
+        </mxCell>
+        <mxCell id="pg" value="&lt;b&gt;Lakebase Postgres (Drizzle + Realtime)&lt;/b&gt;&lt;br&gt;&lt;small&gt;Pooled URL (runtime) · Direct URL (migrations)&lt;br&gt;conversations · messages (job snapshot JSON)&lt;br&gt;llm_usage_events · resumes (key + profile JSON)&lt;/small&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#ffffff;strokeColor=#059669;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="45" y="612" width="365" height="98" as="geometry"/>
+        </mxCell>
+        <mxCell id="lsearch" value="&lt;b&gt;Lakebase Search (Shared KB RAG)&lt;/b&gt;&lt;br&gt;&lt;small&gt;lakebase_vector + lakebase_text (BM25)&lt;br&gt;kb_chunks ONLY (Never Candidate Resumes)&lt;/small&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#ffffff;strokeColor=#059669;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="438" y="612" width="320" height="98" as="geometry"/>
+        </mxCell>
+        <mxCell id="storage" value="&lt;b&gt;Neon Object Storage (Private)&lt;/b&gt;&lt;br&gt;&lt;small&gt;Bucket: &quot;resumes&quot; via files-sdk/neon&lt;br&gt;Key: resumes/&amp;lt;sessionId&amp;gt;/&amp;lt;uuid&amp;gt;.pdf|docx&lt;br&gt;Presigned GET Only · Delete Supported&lt;/small&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#ffffff;strokeColor=#059669;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="786" y="612" width="352" height="98" as="geometry"/>
+        </mxCell>
+        <mxCell id="b5" value="4. External Services &amp; Offline Ingestion (Secrets Strictly in Server Env Vars on Neon Functions)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f3ff;strokeColor=#7c3aed;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=5;fontStyle=1;fontSize=12;fontColor=#5b21b6;pointerEvents=0;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="746" width="1140" height="114" as="geometry"/>
+        </mxCell>
+        <mxCell id="kb_doc" value="&lt;b&gt;Alumnx KB Google Doc&lt;/b&gt;&lt;br&gt;&lt;small&gt;Founders · Programs · Cohorts · Stories&lt;br&gt;Offline Script: ingest-kb.ts&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7c3aed;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="45" y="778" width="340" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="gemini" value="&lt;b&gt;Google Gemini API (@google/genai)&lt;/b&gt;&lt;br&gt;&lt;small&gt;Flash (Route/Rerank/Gen/Eval) · gemini-embedding-001&lt;br&gt;Retry + Fallback · Env: GEMINI_API_KEY&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7c3aed;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="420" y="778" width="345" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="alumnx_mcp" value="&lt;b&gt;Alumnx Jobs MCP Server&lt;/b&gt;&lt;br&gt;&lt;small&gt;Live Read-Only Job Search&lt;br&gt;Env: ALUMNX_MCP_URL (Server Only)&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7c3aed;strokeWidth=1.5;fontSize=12;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="800" y="778" width="338" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Rules &amp;amp; Legend:&lt;/b&gt;  Solid = Sync Flow  ·  Dashed = Async / Offline / Telemetry  ·  &lt;font color=&quot;#b91c1c&quot;&gt;&lt;b&gt;Red&lt;/b&gt; = post_job Blocked&lt;/font&gt;  ·  Human Provided ALWAYS overrides AI Evaluated  ·  Synthetic/own resumes only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#94a3b8;strokeWidth=1;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="20" y="876" width="1140" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563eb;strokeWidth=1.5;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="user" target="chat_ui"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" value="Toggle" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#64748b;strokeWidth=1.2;startArrow=block;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="chat_ui" target="dash_ui"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#4f46e5;strokeWidth=1.4;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="chat_ui" target="api_conv"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#4f46e5;strokeWidth=1.6;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="chat_ui" target="api_chat"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#4f46e5;strokeWidth=1.5;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="chat_ui" target="api_upload"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#4f46e5;strokeWidth=1.2;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="chat_ui" target="api_resdel"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#16a34a;strokeWidth=1.5;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="chat_ui" target="api_fb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#4f46e5;strokeWidth=1.6;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="dash_ui" target="api_ana"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d97706;strokeWidth=1.5;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="api_chat" target="router"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d97706;strokeWidth=1.5;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="api_upload" target="parser"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e11" value="waitUntil()" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;strokeColor=#b45309;strokeWidth=1.3;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="api_chat" target="sent"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e12" value="KB" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d97706;strokeWidth=1.4;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="router" target="rag"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e13" value="Jobs" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d97706;strokeWidth=1.4;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="router" target="mcp"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e14" value="Top-K" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#b45309;strokeWidth=1.5;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="rag" target="composer"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e15" value="Profile" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#b45309;strokeWidth=1.5;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="parser" target="reranker"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e16" value="Live Jobs" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#b45309;strokeWidth=1.5;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="mcp" target="reranker"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e17" value="Ranked" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#b45309;strokeWidth=1.5;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="reranker" target="composer"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e18" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;strokeColor=#92400e;strokeWidth=1.2;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="sent" target="meter"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e19" value="Save" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#059669;strokeWidth=1.5;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="composer" target="pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e20" value="RAG" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#059669;strokeWidth=1.5;startArrow=block;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="rag" target="lsearch"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e21" value="Usage" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;strokeColor=#059669;strokeWidth=1.3;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="meter" target="pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e22" value="Upload/Del" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#059669;strokeWidth=1.5;startArrow=block;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="api_upload" target="storage"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e23" value="Read" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#059669;strokeWidth=1.3;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="api_ana" target="pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e24" value="Human Vote" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#16a34a;strokeWidth=1.4;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="api_fb" target="pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e25" value="Ingest" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;strokeColor=#7c3aed;strokeWidth=1.4;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="kb_doc" target="lsearch"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e26" value="LLM" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#7c3aed;strokeWidth=1.5;startArrow=block;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="meter" target="gemini"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e27" value="MCP Search" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#7c3aed;strokeWidth=1.6;startArrow=block;endArrow=block;edgeVersion=1;" edge="1" parent="1" source="mcp" target="alumnx_mcp"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
