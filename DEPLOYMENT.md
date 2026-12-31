@@ -74,8 +74,8 @@ DATABASE_URL=postgresql://USER:PASSWORD@HOST-pooler.us-east-2.aws.neon.tech/neon
 DATABASE_URL_UNPOOLED=postgresql://USER:PASSWORD@HOST.us-east-2.aws.neon.tech/neondb?sslmode=require
 
 GEMINI_API_KEY=<your-google-gemini-api-key>
-GEMINI_FAST_MODEL=gemini-2.5-flash
-GEMINI_SYNTH_MODEL=gemini-2.5-flash
+GEMINI_FAST_MODEL=gemini-3.1-flash-lite
+GEMINI_SYNTH_MODEL=gemini-3.1-flash-lite
 EMBEDDING_MODEL=gemini-embedding-001
 EMBEDDING_DIMENSIONS=1024
 

@@ -25,11 +25,11 @@ export function getStorageBucketName(): string {
 }
 
 export function getFastModel(): string {
-  return process.env.GEMINI_FAST_MODEL?.trim() || "gemini-2.5-flash";
+  return process.env.GEMINI_FAST_MODEL?.trim() || "gemini-3.1-flash-lite";
 }
 
 export function getSynthModel(): string {
-  return process.env.GEMINI_SYNTH_MODEL?.trim() || "gemini-2.5-flash";
+  return process.env.GEMINI_SYNTH_MODEL?.trim() || "gemini-3.1-flash-lite";
 }
 
 export function getEmbeddingModel(): string {

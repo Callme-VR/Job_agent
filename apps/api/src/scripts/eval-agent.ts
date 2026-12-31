@@ -3,7 +3,7 @@
  *
  * Why TypeScript? DeepEval itself is Python-only. This script implements the
  * same core evaluation metrics natively in TypeScript inside our monorepo using
- * Google Gemini (`gemini-2.5-flash`) as the judge model:
+ * Google Gemini (`gemini-3.1-flash-lite`) as the judge model:
  *   - AnswerRelevancy (0.0 – 1.0)
  *   - Faithfulness / Groundedness (0.0 – 1.0)
  *   - Abstention Accuracy (out-of-KB questions must abstain)
@@ -26,7 +26,7 @@ const API_BASE = (
   "https://br-morning-fire-bn6zbfen-api.compute.c-10.us-east-2.aws.neon.tech"
 ).replace(/\/$/, "");
 
-const JUDGE_MODEL = process.env.GEMINI_FAST_MODEL?.trim() || "gemini-2.5-flash";
+const JUDGE_MODEL = process.env.GEMINI_FAST_MODEL?.trim() || "gemini-3.1-flash-lite";
 const apiKey = process.env.GEMINI_API_KEY?.trim();
 if (!apiKey) {
   console.error("ERROR: GEMINI_API_KEY is required in .env.local to run LLM-as-a-Judge evals.");

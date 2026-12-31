@@ -7,10 +7,12 @@ export interface ModelPricing {
 }
 
 export const MODEL_PRICING_USD_PER_1M: Record<string, ModelPricing> = {
+  // Primary model (official Google AI paid-tier pricing, verified Dec 2026)
+  "gemini-3.1-flash-lite": { inputPer1M: 0.25, outputPer1M: 1.5 },
+  // Legacy / optional historical entries for usage log compatibility
   "gemini-2.5-flash": { inputPer1M: 0.3, outputPer1M: 2.5 },
   "gemini-2.5-pro": { inputPer1M: 1.25, outputPer1M: 10.0 },
-  "gemini-3.1-flash-lite": { inputPer1M: 0.1, outputPer1M: 0.4 },
-  "gemini-3.5-flash-lite": { inputPer1M: 0.1, outputPer1M: 0.4 },
+  // Embedding model (output tokens = 0)
   "gemini-embedding-001": { inputPer1M: 0.15, outputPer1M: 0 },
   "text-embedding-004": { inputPer1M: 0.025, outputPer1M: 0 },
 };
@@ -21,8 +23,8 @@ export function estimateCostUsd(
   outputTokens: number,
 ): number {
   const pricing = MODEL_PRICING_USD_PER_1M[model] ?? {
-    inputPer1M: 0.3,
-    outputPer1M: 2.5,
+    inputPer1M: 0.25,
+    outputPer1M: 1.5,
   };
 
   const inputCost = (Math.max(0, inputTokens) / 1_000_000) * pricing.inputPer1M;

@@ -79,14 +79,10 @@ export async function callGeminiLogged(params: LoggedCallParams): Promise<Logged
   const client = getGenAiClient();
   const started = Date.now();
   const fallbackModel = process.env.GEMINI_FALLBACK_MODEL?.trim() || "gemini-3.1-flash-lite";
-  const secondaryFallback = "gemini-3.5-flash-lite";
   const attempts: Array<{ model: string; waitMs: number }> = [
     { model: params.model, waitMs: 0 },
     { model: params.model, waitMs: 800 },
     ...(params.model !== fallbackModel ? [{ model: fallbackModel, waitMs: 400 }] : []),
-    ...(params.model !== secondaryFallback && fallbackModel !== secondaryFallback
-      ? [{ model: secondaryFallback, waitMs: 400 }]
-      : []),
   ];
 
   let response: Awaited<ReturnType<typeof client.models.generateContent>> | undefined;
