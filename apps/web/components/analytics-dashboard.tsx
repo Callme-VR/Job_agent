@@ -213,13 +213,13 @@ export function AnalyticsDashboard() {
   return (
     <div className="flex min-w-0 flex-1 flex-col bg-background">
       {/* Slim sticky header matching the chat workspace shell */}
-      <header className="sticky top-0 z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-card/85 px-3 py-2.5 backdrop-blur-sm sm:px-5">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+      <header className="sticky top-0 z-20 flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-card/85 px-4 py-2 backdrop-blur-sm sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <SidebarTrigger
             className="size-10 shrink-0 md:size-8"
             aria-label="Toggle navigation sidebar"
           />
-          <Separator orientation="vertical" className="hidden h-5 sm:block" />
+          <Separator orientation="vertical" className="hidden h-5 self-center! sm:block" />
           <div className="flex min-w-0 flex-col">
             <h1 className="truncate font-heading text-sm font-semibold sm:text-base">
               Agent analytics

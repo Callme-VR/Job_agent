@@ -162,14 +162,14 @@ export function AppSidebar() {
 
   return (
     <Sidebar variant="inset" collapsible="icon">
-      <SidebarHeader className="p-2.5">
+      <SidebarHeader className="flex h-14 justify-center px-2 py-0">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
               render={<Link href="/" onClick={() => isMobile && setOpenMobile(false)} />}
               tooltip="Alumnx AI Labs"
-              className="data-active:bg-transparent"
+              className="h-10 gap-2.5 px-2 data-active:bg-transparent group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
             >
               <span
                 aria-hidden="true"
@@ -177,14 +177,9 @@ export function AppSidebar() {
               >
                 AX
               </span>
-              <div className="flex min-w-0 flex-1 flex-col leading-tight group-data-[collapsible=icon]:hidden">
-                <span className="truncate font-heading text-sm font-semibold tracking-tight text-sidebar-foreground">
-                  Alumnx AI Labs
-                </span>
-                <span className="truncate text-[11px] text-sidebar-foreground/65">
-                  FDE Assistant
-                </span>
-              </div>
+              <span className="min-w-0 flex-1 truncate font-heading text-sm font-semibold leading-none tracking-tight text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+                Alumnx AI Labs
+              </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -192,8 +187,8 @@ export function AppSidebar() {
 
       <SidebarContent className="gap-1">
         {/* Primary navigation */}
-        <SidebarGroup className="py-1.5">
-          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+        <SidebarGroup className="px-2 py-2">
+          <SidebarGroupLabel className="px-2">Workspace</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
               {NAV_ITEMS.map((item) => {
@@ -213,9 +208,9 @@ export function AppSidebar() {
                       isActive={active}
                       tooltip={item.label}
                       className={cn(
-                        "h-10 font-medium transition-colors md:h-9",
+                        "h-10 gap-2.5 px-2.5 font-medium transition-colors md:h-9",
                         active &&
-                          "bg-sidebar-accent font-semibold text-sidebar-accent-foreground shadow-[inset_2px_0_0_0_var(--sidebar-primary)]",
+                          "bg-sidebar-accent font-semibold text-sidebar-accent-foreground ring-1 ring-inset ring-sidebar-border [&_svg]:text-sidebar-primary",
                       )}
                     >
                       <Icon aria-hidden="true" />
@@ -230,7 +225,7 @@ export function AppSidebar() {
                   onClick={() => void handleNewChat()}
                   disabled={creating}
                   tooltip="New chat"
-                  className="h-10 font-medium md:h-9"
+                  className="h-10 gap-2.5 px-2.5 font-medium md:h-9"
                 >
                   <MessageSquarePlusIcon aria-hidden="true" />
                   <span>{creating ? "Starting..." : "New chat"}</span>
@@ -243,18 +238,18 @@ export function AppSidebar() {
         <SidebarSeparator />
 
         {/* Live persisted conversations (hidden gracefully in collapsed icon rail) */}
-        <SidebarGroup className="min-h-0 flex-1 py-1.5 group-data-[collapsible=icon]:hidden">
-          <SidebarGroupLabel>Conversations</SidebarGroupLabel>
+        <SidebarGroup className="min-h-0 flex-1 px-2 py-2 group-data-[collapsible=icon]:hidden">
+          <SidebarGroupLabel className="px-2 pr-8">Conversations</SidebarGroupLabel>
           <SidebarGroupAction
             type="button"
             onClick={() => void refreshConversations()}
             aria-label="Refresh conversations"
             title="Refresh conversations"
-            className="top-2.5 right-2.5 size-7"
+            className="top-2.5 right-2 size-7"
           >
             <RefreshCwIcon aria-hidden="true" />
           </SidebarGroupAction>
-          <SidebarGroupContent className="min-h-0 flex-1 overflow-y-auto pr-0.5">
+          <SidebarGroupContent className="min-h-0 flex-1 overflow-y-auto pt-1">
             {loadingList ? (
               <SidebarMenu className="gap-1">
                 <SidebarMenuItem>
@@ -282,7 +277,7 @@ export function AppSidebar() {
                 </Button>
               </div>
             ) : conversations.length === 0 ? (
-              <p className="px-3 py-4 text-xs leading-relaxed text-sidebar-foreground/65">
+              <p className="px-2.5 py-4 text-xs leading-relaxed text-sidebar-foreground/65">
                 No conversations yet. Start a chat or upload a resume to save history
                 here.
               </p>
@@ -296,22 +291,23 @@ export function AppSidebar() {
                         onClick={() => handleSelectConversation(conv.id)}
                         isActive={selected}
                         className={cn(
-                          "h-auto min-h-11 flex-col items-start gap-0.5 py-2 pr-8",
+                          "h-auto min-h-12 flex-col items-start gap-1 px-2.5 py-2 pr-8",
                           selected &&
-                            "bg-sidebar-accent text-sidebar-accent-foreground shadow-[inset_2px_0_0_0_var(--sidebar-primary)]",
+                            "bg-sidebar-accent text-sidebar-accent-foreground ring-1 ring-inset ring-sidebar-border",
                         )}
                       >
-                        <span className="w-full truncate text-[13px] font-medium">
+                        <span className="w-full truncate text-[13px] font-medium leading-snug">
                           {conv.title}
                         </span>
-                        <div className="flex w-full min-w-0 items-center gap-1 text-[11px] text-sidebar-foreground/60">
+                        <div className="flex w-full min-w-0 items-center gap-1.5 text-[11px] leading-none text-sidebar-foreground/65">
                           <span className="truncate">{conv.questionCategory}</span>
                           {conv.sentimentLabel ? (
                             <span
-                              className="inline-flex shrink-0 items-center gap-0.5"
+                              className="inline-flex shrink-0 items-center text-sidebar-foreground/75"
                               title={sentimentDisplay(conv.sentimentLabel)}
+                              aria-label={sentimentDisplay(conv.sentimentLabel)}
                             >
-                              · <SentimentMiniIcon label={conv.sentimentLabel} />
+                              <SentimentMiniIcon label={conv.sentimentLabel} />
                             </span>
                           ) : null}
                         </div>
@@ -323,7 +319,7 @@ export function AppSidebar() {
                           void handleDeleteConversation(conv.id, conv.title);
                         }}
                         aria-label={`Delete conversation ${conv.title}`}
-                        className="top-2 right-1.5 size-7 opacity-100 text-sidebar-foreground/60 hover:text-destructive md:opacity-0 md:group-focus-within/menu-item:opacity-100 md:group-hover/menu-item:opacity-100"
+                        className="top-1/2 right-1.5 size-7 -translate-y-1/2 opacity-100 text-sidebar-foreground/60 hover:text-destructive md:opacity-0 md:group-focus-within/menu-item:opacity-100 md:group-hover/menu-item:opacity-100"
                       >
                         <Trash2Icon className="size-3.5" aria-hidden="true" />
                       </SidebarMenuAction>
@@ -356,7 +352,7 @@ export function AppSidebar() {
                         ? `Backend: ${connectedCount}/${checkEntries.length} ready`
                         : "Backend status"
                     }
-                    className="h-10 md:h-9"
+                    className="h-10 gap-2.5 px-2.5 md:h-9"
                   />
                 }
               >
@@ -370,7 +366,7 @@ export function AppSidebar() {
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "size-2 shrink-0 rounded-full group-data-[collapsible=icon]:hidden",
+                      "mr-0.5 size-2 shrink-0 rounded-full group-data-[collapsible=icon]:hidden",
                       allHealthy ? "bg-[var(--chart-2)]" : "bg-destructive",
                     )}
                   />
@@ -466,7 +462,7 @@ export function AppSidebar() {
               onClick={toggleTheme}
               tooltip={dark ? "Switch to light mode" : "Switch to dark mode"}
               aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-              className="h-10 md:h-9"
+              className="h-10 gap-2.5 px-2.5 md:h-9"
             >
               {dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
               <span>{dark ? "Light mode" : "Dark mode"}</span>

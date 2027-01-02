@@ -141,7 +141,7 @@ function matchScoreStyle(score: number): { tier: string; className: string } {
 function JobCardList({ jobs }: { jobs: JobCardItem[] }) {
   if (jobs.length === 0) return null;
   return (
-    <div className="flex w-full max-w-xl flex-col gap-2.5 pt-1">
+    <div className="flex w-full max-w-2xl flex-col gap-3 pt-1">
       {jobs.map((job) => {
         const roundedScore = Math.round(job.matchScore);
         const scoreStyle = matchScoreStyle(roundedScore);
@@ -151,12 +151,14 @@ function JobCardList({ jobs }: { jobs: JobCardItem[] }) {
         );
 
         return (
-          <Card key={`${job.jobUrl}-${job.title}`} size="sm" className="gap-2 py-3">
-            <CardHeader className="px-3.5 pb-0">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <CardTitle className="text-sm leading-snug">{job.title}</CardTitle>
-                  <CardDescription className="text-xs">
+          <Card key={`${job.jobUrl}-${job.title}`} size="sm" className="gap-3 py-3.5">
+            <CardHeader className="px-4 pb-0">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <CardTitle className="text-sm font-semibold leading-snug">
+                    {job.title}
+                  </CardTitle>
+                  <CardDescription className="text-xs leading-snug">
                     {companyName ? (
                       <span className="font-semibold text-blue-700 dark:text-blue-400">
                         {companyName}
@@ -171,7 +173,7 @@ function JobCardList({ jobs }: { jobs: JobCardItem[] }) {
                   title={scoreStyle.tier}
                   aria-label={`${roundedScore}% ${scoreStyle.tier}`}
                   className={cn(
-                    "shrink-0 font-medium tabular-nums",
+                    "shrink-0 px-2.5 py-0.5 font-medium leading-none tabular-nums",
                     scoreStyle.className,
                   )}
                 >
@@ -179,36 +181,36 @@ function JobCardList({ jobs }: { jobs: JobCardItem[] }) {
                 </Badge>
               </div>
             </CardHeader>
-          <CardContent className="flex flex-col gap-2 px-3.5 pt-0">
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {job.fitReason}
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1.5">
-                {job.highlightSkills.slice(0, 4).map((skill) => (
-                  <Badge key={skill} variant="outline" className="text-[11px] font-normal">
-                    {skill}
-                  </Badge>
-                ))}
+            <CardContent className="flex flex-col gap-2.5 px-4 pt-0">
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
+                {job.fitReason}
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap gap-1.5">
+                  {job.highlightSkills.slice(0, 4).map((skill) => (
+                    <Badge key={skill} variant="outline" className="text-[11px] font-normal leading-none">
+                      {skill}
+                    </Badge>
+                  ))}
+                </div>
+                <Button
+                  render={
+                    <a href={job.jobUrl} target="_blank" rel="noreferrer" />
+                  }
+                  nativeButton={false}
+                  variant="outline"
+                  size="sm"
+                  className="h-9 shrink-0 px-3"
+                >
+                  View job
+                  <ArrowUpRightIcon data-icon="inline-end" aria-hidden="true" />
+                </Button>
               </div>
-              <Button
-                render={
-                  <a href={job.jobUrl} target="_blank" rel="noreferrer" />
-                }
-                nativeButton={false}
-                variant="outline"
-                size="sm"
-                className="h-9 shrink-0"
-              >
-                View job
-                <ArrowUpRightIcon data-icon="inline-end" aria-hidden="true" />
-              </Button>
-            </div>
-            <span className="text-[11px] text-muted-foreground">
-              Source: {job.sourceTool === "search_jobs_by_resume" ? "Resume search (MCP)" : "Keyword search (MCP)"}
-            </span>
-          </CardContent>
-        </Card>
+              <span className="text-[11px] leading-none text-muted-foreground">
+                Source: {job.sourceTool === "search_jobs_by_resume" ? "Resume search (MCP)" : "Keyword search (MCP)"}
+              </span>
+            </CardContent>
+          </Card>
         );
       })}
     </div>
@@ -452,27 +454,28 @@ export function ChatWorkspace() {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
       {/* Chat top bar */}
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b bg-card/80 px-3 py-2.5 sm:px-4">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-card/80 px-4 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <SidebarTrigger
             className="size-10 shrink-0 md:size-8"
             aria-label="Toggle navigation sidebar"
           />
-          <Separator orientation="vertical" className="hidden h-5 sm:block" />
-          <Avatar className="size-9 shrink-0">
+          <Separator orientation="vertical" className="hidden h-5 self-center! sm:block" />
+          <Avatar className="size-8 shrink-0">
             <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
               AX
             </AvatarFallback>
           </Avatar>
-          <h1 className="min-w-0 truncate font-heading text-sm font-semibold">
+          <h1 className="min-w-0 truncate font-heading text-sm font-semibold leading-none">
             {activeConv ? activeConv.title : "New conversation"}
           </h1>
         </div>
       </header>
 
-        {/* Active resume strip (if uploaded in this session) */}
-        {activeResume ? (
-          <div className="shrink-0 border-b bg-muted/40 px-3 py-2 sm:px-4">
+      {/* Active resume strip (if uploaded in this session) */}
+      {activeResume ? (
+        <div className="shrink-0 border-b bg-muted/40 px-4 py-2.5 sm:px-5">
+          <div className="mx-auto w-full max-w-4xl">
             <Attachment state="done" size="sm" className="w-full justify-between">
               <AttachmentMedia variant="icon">
                 <FileTextIcon aria-hidden="true" />
@@ -484,14 +487,16 @@ export function ChatWorkspace() {
                   {activeResume.parsedProfileJson.skills.length} skills extracted
                 </AttachmentDescription>
               </AttachmentContent>
-              <AttachmentActions>
+              <AttachmentActions className="gap-1 pr-1">
                 <AttachmentAction
+                  size="icon-sm"
                   aria-label="Download uploaded resume"
                   onClick={() => void handleDownloadResume(activeResume.id)}
                 >
                   <DownloadIcon aria-hidden="true" />
                 </AttachmentAction>
                 <AttachmentAction
+                  size="icon-sm"
                   aria-label="Delete uploaded resume"
                   onClick={() => void handleRemoveResume(activeResume.id)}
                 >
@@ -500,7 +505,8 @@ export function ChatWorkspace() {
               </AttachmentActions>
             </Attachment>
           </div>
-        ) : null}
+        </div>
+      ) : null}
 
         {/* Error alert */}
         {chatError ? (
@@ -560,9 +566,9 @@ export function ChatWorkspace() {
                           messageId={msg.id}
                           scrollAnchor={isUser}
                         >
-                          <Message align={isUser ? "end" : "start"}>
+                          <Message align={isUser ? "end" : "start"} className="gap-3">
                             {!isUser ? (
-                              <MessageAvatar>
+                              <MessageAvatar className="mt-0.5 self-start! translate-y-0!">
                                 <Avatar className="size-8">
                                   <AvatarFallback className="bg-muted text-xs font-semibold">
                                     AX
@@ -571,7 +577,7 @@ export function ChatWorkspace() {
                               </MessageAvatar>
                             ) : null}
 
-                            <MessageContent className="max-w-full gap-1.5">
+                            <MessageContent className="max-w-full gap-2">
                               <Bubble
                                 variant={isUser ? "default" : "muted"}
                                 align={isUser ? "end" : "start"}
@@ -599,7 +605,7 @@ export function ChatWorkspace() {
                               ) : null}
 
                               {!isUser && meta?.citations && meta.citations.length > 0 ? (
-                                <Trace className="max-w-xl pt-0.5">
+                                <Trace className="max-w-2xl pt-0.5">
                                   <TraceCollapsible>
                                     <TraceCollapsibleTrigger>
                                       <TraceLine>
@@ -636,14 +642,14 @@ export function ChatWorkspace() {
                                 </Trace>
                               ) : null}
 
-                              <MessageFooter className="flex flex-wrap items-center gap-2">
-                                <span className="text-[11px] text-muted-foreground tabular-nums">
+                              <MessageFooter className="flex flex-wrap items-center gap-2.5 px-0 pt-0.5">
+                                <span className="text-[11px] leading-none text-muted-foreground tabular-nums">
                                   {formatTime(msg.createdAt)}
                                 </span>
 
                                 {!isUser ? (
                                   <div
-                                    className="flex flex-wrap items-center gap-1"
+                                    className="flex flex-wrap items-center gap-1.5"
                                     role="group"
                                     aria-label="Rate this response"
                                   >
@@ -663,7 +669,7 @@ export function ChatWorkspace() {
                                           size="sm"
                                           aria-pressed={picked}
                                           onClick={() => void handleFeedback(msg.id, opt.value)}
-                                          className="h-8 gap-1 px-2.5 text-[11px]"
+                                          className="h-8 gap-1.5 px-2.5 text-[11px] leading-none"
                                         >
                                           <SentimentIcon label={opt.value} />
                                           <span>{opt.label}</span>
@@ -681,8 +687,8 @@ export function ChatWorkspace() {
 
                     {sending || uploading ? (
                       <MessageScrollerItem messageId="assistant-pending">
-                        <Message align="start">
-                          <MessageAvatar>
+                        <Message align="start" className="gap-3">
+                          <MessageAvatar className="mt-0.5 self-start! translate-y-0!">
                             <Avatar className="agent-avatar-active size-8">
                               <AvatarFallback className="bg-muted text-xs font-semibold">
                                 AX
@@ -713,7 +719,7 @@ export function ChatWorkspace() {
             e.preventDefault();
             void handleSend();
           }}
-          className="shrink-0 bg-card p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5"
+          className="shrink-0 bg-card px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5"
         >
           <div className="mx-auto flex max-w-4xl flex-col gap-1.5">
             <input
@@ -724,7 +730,7 @@ export function ChatWorkspace() {
               onChange={(e) => void handleResumeSelected(e)}
               aria-label="Upload PDF or Word resume"
             />
-            <InputGroup className="rounded-xl bg-background">
+            <InputGroup className="items-center rounded-xl bg-background">
               <label htmlFor="chat-message-input" className="sr-only">
                 Type a message
               </label>
@@ -741,9 +747,9 @@ export function ChatWorkspace() {
                 }}
                 rows={1}
                 disabled={sending}
-                className="max-h-36 min-h-11 py-2.5 text-sm"
+                className="max-h-36 min-h-11 py-2.5 pl-4 text-sm leading-snug"
               />
-              <InputGroupAddon align="inline-end" className="gap-1 pr-1.5">
+              <InputGroupAddon align="inline-end" className="gap-1.5 pr-2">
                 <InputGroupButton
                   type="button"
                   variant="ghost"
@@ -763,7 +769,7 @@ export function ChatWorkspace() {
                   type="submit"
                   variant="default"
                   size="sm"
-                  className="h-9 gap-1.5 px-3"
+                  className="h-9 gap-1.5 px-3.5"
                   disabled={!draft.trim() || sending}
                 >
                   {sending ? (

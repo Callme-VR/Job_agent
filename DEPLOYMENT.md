@@ -22,9 +22,25 @@ Neon Function (apps/api, Hono, Node.js 24, aws-us-east-2)
   ├── Lakebase Postgres (DATABASE_URL pooled runtime)
   ├── Lakebase Search (kb_chunks: vector(1024) + BM25)
   ├── Neon Object Storage (private bucket: resumes)
-  ├── Google Gemini API (GEMINI_API_KEY, logged via callGeminiLogged)
+  ├── Google Gemini API (GEMINI_FDE_TALENT_HUNT_KEY + GEMINI_BASE_URL, logged via callGeminiLogged)
   └── Alumnx Jobs MCP (ALUMNX_MCP_URL, allowlist only)
 ```
+
+---
+
+## Current Readiness Snapshot (Verified 2 Jan 2027)
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| **GitHub Repo** | Synced | `https://github.com/Callme-VR/Job_agent` (`main` at `b5ac860`) |
+| **Frontend Build** | PASS | `check-types`, `lint` (`--max-warnings 0`), and `next build` (Next.js 16.3.8 Turbopack) exited `0` |
+| **Backend (Neon Functions)** | Live | `https://br-morning-fire-bn6zbfen-api.compute.c-10.us-east-2.aws.neon.tech` (`production` branch) — `/health/deep` reports `ok: true` for all 5 checks |
+| **Secrets Hygiene** | Clean | Only `.env.example` files tracked; `.env.local` ignored; zero client-side secret leaks |
+| **MCP Guardrail** | Enforced | `post_job` hard-blocked; `/health/deep` lists only `search_jobs_by_keyword` and `search_jobs_by_resume` |
+| **Cookies & Proxy** | Production-safe | First-party `/api/*` proxy forwards `Set-Cookie` via `getSetCookie()`, preserves `Secure`/`HttpOnly`/`SameSite=None` on HTTPS, and avoids `content-encoding` mismatch |
+| **Upload Cap** | Safe | `MAX_RESUME_BYTES = 4 MB` fits inside Vercel's 4.5 MB Route Handler body limit |
+| **Vercel Config File** | Manual settings required | No `vercel.json` in repo; enter overrides from Section 2.2 in the Vercel UI |
+| **`ALLOWED_WEB_ORIGIN`** | Not yet set in `.env.local` | Add your live `https://<your-app>.vercel.app` URL after first Vercel deploy (Section 2.5) |
 
 ---
 
@@ -124,10 +140,28 @@ bun --env-file=.env.local apps/api/src/scripts/ingest-kb.ts docs/kb/alumnx-kb.tx
 ### 1.4 Deploy `neon.ts` (Private `resumes` Bucket + `api` Function)
 
 ```powershell
-neon deploy --env .env.local
+# Note: on Windows, `neon deploy --env .env.local` can miss variables declared `required: true`
+# (such as SESSION_SECRET). Load .env.local into the current PowerShell process first:
+Get-Content ".env.local" | ForEach-Object {
+  if ($_ -match "^([A-Z0-9_]+)=(.*)$") {
+    $k = $matches[1]
+    $v = $matches[2].Trim()
+    if (($v.StartsWith('"') -and $v.EndsWith('"')) -or ($v.StartsWith("'") -and $v.EndsWith("'"))) {
+      $v = $v.Substring(1, $v.Length - 2)
+    }
+    [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
+  }
+}
+neon deploy --env .env.local --no-env-pull
 ```
 
-When deployment completes, note your **Neon Function URL**, for example:
+Check remaining FDE Talent Hunt Gemini proxy budget anytime (`₹50 / ~$0.55` per month, `30 RPM`, requests visible to organizers):
+
+```powershell
+curl.exe https://fde-talent-hunt-geminikeys.onrender.com/v1/usage -H "Authorization: Bearer YOUR_KEY"
+```
+
+When deployment completes, note your **Neon Function URL**:
 `https://br-morning-fire-bn6zbfen-api.compute.c-10.us-east-2.aws.neon.tech`
 
 Verify both health endpoints before deploying Vercel:
@@ -152,7 +186,7 @@ Follow the official Vercel Turborepo + Bun monorepo configuration.
 
 ### 2.1 Import Repository in Vercel
 
-1. Go to [vercel.com/new](https://vercel.com/new) and import your GitHub repository (`JobSearchEngine`).
+1. Go to [vercel.com/new](https://vercel.com/new) and import your GitHub repository (`Callme-VR/Job_agent`, branch `main`).
 2. When prompted, click **Edit** next to **Root Directory** and select:
    ```text
    apps/web
@@ -170,6 +204,9 @@ Expand **Build and Output Settings** and set these exact overrides (because `bun
 | **Build Command** | `cd ../.. && bunx turbo run build --filter=web` |
 | **Output Directory** | `.next` (default) |
 | **Node.js Version** | `24.x` (Project Settings -> General -> Node.js Version) |
+| **Function Region** | `iad1` (Washington, D.C.) for lowest proxy latency to `aws-us-east-2`, or `sin1` (Singapore) for faster initial HTML load in India |
+
+> **Why `cd ../.. && bun install` is mandatory:** Root `package.json` sets `"devEngines": { "packageManager": { "name": "bun", "version": "1.3.4" } }`. Using `npm` fails with `EBADDEVENGINES`.
 
 *(Optional alternative to UI overrides: add the following file at `apps/web/vercel.json`, commit, and push.)*
 
@@ -187,9 +224,9 @@ Add **only** this server-side variable under **Project Settings -> Environment V
 
 | Name | Value | Notes |
 | --- | --- | --- |
-| `API_BASE_URL` | `https://<your-neon-function-host>` | No trailing slash. Used by `apps/web/app/api/[...path]/route.ts` and `apps/web/app/api/health/route.ts`. |
+| `API_BASE_URL` | `https://br-morning-fire-bn6zbfen-api.compute.c-10.us-east-2.aws.neon.tech` | No trailing slash. Used by `apps/web/app/api/[...path]/route.ts` and `apps/web/app/api/health/route.ts`. |
 
-> **Security rule:** Do **not** add `GEMINI_API_KEY`, `ALUMNX_MCP_URL`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AWS_SECRET_ACCESS_KEY`, or `SESSION_SECRET` to Vercel. All secrets stay exclusively on Neon (`apps/api`).
+> **Security rule:** Do **not** add `GEMINI_FDE_TALENT_HUNT_KEY`, `GEMINI_API_KEY`, `GEMINI_BASE_URL`, `ALUMNX_MCP_URL`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AWS_SECRET_ACCESS_KEY`, or `SESSION_SECRET` to Vercel. All secrets stay exclusively on Neon (`apps/api`).
 
 ### 2.4 Vercel Platform Limits & Region Notes
 
@@ -229,7 +266,7 @@ Open `https://<your-app>.vercel.app/api/health` in your browser.
 ### 3.2 Scope 1: Knowledge Base Chat & Memory
 - Ask: `"What programs does Alumnx AI Labs offer?"`
   - Live agent activity trace appears in the assistant slot and transitions cleanly into the reply.
-  - Response cites retrieved Alumnx KB sections and shows token/cost usage inside the collapsible trace.
+  - Response cites retrieved Alumnx KB sections inside the collapsible **`N KB sources`** block (chat UI stays clean without dates, token counts, or costs).
 - Ask an out-of-scope question: `"What is Alumnx AI Labs' revenue for 2025?"`
   - Assistant explicitly states the information is not in the Alumnx Knowledge Base (abstention alert appears).
 - Refresh the browser tab.
@@ -240,7 +277,7 @@ Open `https://<your-app>.vercel.app/api/health` in your browser.
   - Resume activity animation appears in place, then the private attachment bar shows filename, size, and extracted skill count.
   - Clicking **Download** opens a short-lived presigned URL.
 - Ask: `"Suggest relevant AI Engineer jobs for my resume."`
-  - Ranked job cards render with match score, fit reason, skills to highlight, source (`Resume search (MCP)` / `Keyword search (MCP)`), and real `https://alumnx.com/jobs/...` links.
+  - Ranked job cards render with distinct blue company names, score-tiered match badges (emerald `>=75%`, amber `50–74%`, rose `<50%`), fit reason, skills to highlight, source (`Resume search (MCP)` / `Keyword search (MCP)`), and real `https://alumnx.com/jobs/...` links.
 - Click **Delete** on the resume strip and confirm deletion succeeds.
 
 ### 3.4 Scope 3: Feedback, Sentiment & Dashboard
@@ -257,7 +294,7 @@ bun --env-file=.env.local apps/api/src/scripts/eval-agent.ts
 
 ### 3.6 Security Check Before Recording Demo Video
 - Open browser DevTools -> Network & Console on the live Vercel URL.
-- Confirm **zero** requests go directly to `alumnx.com/mcp` or `generativelanguage.googleapis.com`.
+- Confirm **zero** requests go directly to `alumnx.com/mcp`, `fde-talent-hunt-geminikeys.onrender.com`, or `generativelanguage.googleapis.com`.
 - Confirm **zero** API keys, `DATABASE_URL`, or `ALUMNX_MCP_URL` values appear in responses, logs, GitHub, or your demo video.
 
 ---
@@ -266,9 +303,11 @@ bun --env-file=.env.local apps/api/src/scripts/eval-agent.ts
 
 | Symptom | Likely Cause | Fix |
 | --- | --- | --- |
-| Vercel build fails: `Cannot find module 'turbo'` or workspace errors | Build/Install commands ran from `apps/web` instead of repo root | Set Install Command to `cd ../.. && bun install` and Build Command to `cd ../.. && bunx turbo run build --filter=web`. |
+| Vercel build fails with `EBADDEVENGINES` or `Cannot find module 'turbo'` | Install/Build ran with `npm` or inside `apps/web` | Set Install Command to `cd ../.. && bun install` and Build Command to `cd ../.. && bunx turbo run build --filter=web`. |
+| `neon deploy` says `SESSION_SECRET is required and unset` | Windows CLI `--env` loader quirk | Load `.env.local` into `$env:` first (Section 1.4), then run `neon deploy --env .env.local --no-env-pull`. |
 | `502 Could not reach backend API` from `/api/*` | Wrong or unreachable `API_BASE_URL` in Vercel | Verify `API_BASE_URL` has no trailing slash and `GET <API_BASE_URL>/health` responds `200`. Redeploy Vercel after editing env vars. |
-| `503 Google Gemini API key is missing` or `401 invalid` | `GEMINI_API_KEY` missing/invalid on Neon Function | Update `GEMINI_API_KEY` in `.env.local` and run `neon deploy --env .env.local`. |
+| `503 Google Gemini API key is missing` or `401 invalid` | `GEMINI_FDE_TALENT_HUNT_KEY` or `GEMINI_BASE_URL` missing/invalid on Neon Function | Verify both keys in `.env.local` (`GEMINI_BASE_URL=https://fde-talent-hunt-geminikeys.onrender.com`) and redeploy Neon Function. |
+| `429 Monthly FDE Talent Hunt Gemini budget reached` | Proxy ₹50 (`~$0.55`) monthly cap exhausted | Check usage via `curl.exe https://fde-talent-hunt-geminikeys.onrender.com/v1/usage -H "Authorization: Bearer YOUR_KEY"`. |
 | CORS error or blocked request from Vercel | `ALLOWED_WEB_ORIGIN` does not match exact Vercel URL | Add `https://<your-project>.vercel.app` (exact scheme + host, no trailing slash) to `ALLOWED_WEB_ORIGIN` and run `neon deploy --env .env.local`. |
 | Chat history disappears on page refresh | Cookie blocked or `SESSION_SECRET` changed/missing | Confirm `SESSION_SECRET` is set (`>= 16` chars) on Neon and you are using `https://` on Vercel (first-party `/api/*` proxy). |
 | `413 Payload Too Large` on resume upload | File exceeds 4 MB / Vercel 4.5 MB limit | Test with a PDF or DOCX under 4 MB. |
@@ -283,4 +322,6 @@ bun --env-file=.env.local apps/api/src/scripts/eval-agent.ts
 - [ ] Live **Vercel production URL** tested end-to-end (Scope 1, 2, 3)
 - [ ] Clean **GitHub repository URL** with runnable `README.md` and no committed secrets
 - [ ] **2 to 3 minute demo video** recorded with keys, `.env.local`, and personal MCP URL hidden
-- [ ] Rotate `GEMINI_API_KEY`, `SESSION_SECRET`, or `ALUMNX_MCP_URL` immediately if any value was ever exposed on screen or in logs
+- [ ] Rotate `GEMINI_FDE_TALENT_HUNT_KEY`, `SESSION_SECRET`, or `ALUMNX_MCP_URL` immediately if any value was ever exposed on screen or in logs
+- [ ] Optional cleanup: remove unused `apps/web/components/app-header.tsx` and unused `@repo/ui` dependency from `apps/web/package.json`
+- [ ] Optional: add `export const maxDuration = 60;` in `apps/web/app/api/[...path]/route.ts` if you want a tighter timeout cap than Fluid Compute's 300s default
