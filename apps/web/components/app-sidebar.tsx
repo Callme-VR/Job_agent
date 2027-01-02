@@ -217,7 +217,7 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarSeparator />
+        <SidebarSeparator className="mx-0" />
 
         {/* Live persisted conversations (hidden gracefully in collapsed icon rail) */}
         <SidebarGroup className="min-h-0 flex-1 px-2 py-2 group-data-[collapsible=icon]:hidden">
@@ -301,7 +301,7 @@ export function AppSidebar() {
                           void handleDeleteConversation(conv.id, conv.title);
                         }}
                         aria-label={`Delete conversation ${conv.title}`}
-                        className="top-1/2 right-1.5 size-7 -translate-y-1/2 opacity-100 text-sidebar-foreground/60 hover:text-destructive md:opacity-0 md:group-focus-within/menu-item:opacity-100 md:group-hover/menu-item:opacity-100"
+                        className="top-1/2! right-2! size-7 -translate-y-1/2! opacity-100 text-sidebar-foreground/60 hover:text-destructive md:opacity-0 md:group-focus-within/menu-item:opacity-100 md:group-hover/menu-item:opacity-100"
                       >
                         <Trash2Icon className="size-3.5" aria-hidden="true" />
                       </SidebarMenuAction>
@@ -314,9 +314,7 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarSeparator />
-
-      <SidebarFooter className="p-2">
+      <SidebarFooter className="justify-center border-t border-sidebar-border px-2 py-3 md:mb-px md:h-[70px] md:py-0">
         <SidebarMenu className="gap-1">
           <SidebarMenuItem>
             <Sheet>

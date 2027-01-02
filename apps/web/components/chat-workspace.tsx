@@ -726,13 +726,13 @@ export function ChatWorkspace() {
               onChange={(e) => void handleResumeSelected(e)}
               aria-label="Upload PDF or Word resume"
             />
-            <InputGroup className="items-center rounded-xl bg-background">
+            <InputGroup className="items-center rounded-2xl border border-input! bg-background shadow-xs transition-shadow hover:border-foreground/30! focus-within:border-foreground/50! focus-within:ring-2! focus-within:ring-ring/20!">
               <label htmlFor="chat-message-input" className="sr-only">
                 Type a message
               </label>
               <InputGroupTextarea
                 id="chat-message-input"
-                placeholder="Ask about Alumnx programs, cohorts, or upload your resume for job matches..."
+                placeholder="Ask about Alumnx programs, cohorts, or attach your resume for job matches..."
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
@@ -743,16 +743,17 @@ export function ChatWorkspace() {
                 }}
                 rows={1}
                 disabled={sending}
-                className="max-h-36 min-h-11 py-2.5 pl-4 text-sm leading-snug"
+                className="max-h-36 min-h-11 py-2.5 pl-4 text-sm leading-snug placeholder:text-muted-foreground/85"
               />
-              <InputGroupAddon align="inline-end" className="gap-1.5 pr-2">
+              <InputGroupAddon align="inline-end" className="gap-2 pr-2">
                 <InputGroupButton
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   size="icon-sm"
-                  className="size-9"
+                  className="size-9 rounded-xl border-border bg-background text-foreground hover:bg-muted"
                   disabled={uploading}
                   onClick={() => fileInputRef.current?.click()}
+                  title="Attach PDF or DOCX resume"
                   aria-label="Attach PDF or DOCX resume"
                 >
                   {uploading ? (
@@ -765,7 +766,7 @@ export function ChatWorkspace() {
                   type="submit"
                   variant="default"
                   size="sm"
-                  className="h-9 gap-1.5 px-3.5"
+                  className="h-9 gap-1.5 rounded-xl px-4 font-medium shadow-xs transition-opacity disabled:opacity-45"
                   disabled={!draft.trim() || sending}
                 >
                   {sending ? (

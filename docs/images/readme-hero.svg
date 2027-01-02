@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="1200" height="220" role="img" aria-label="Alumnx AI Labs Assistant">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="50%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="220" rx="18" fill="url(#bg)" />
+
+  <!-- Subtle animated progress rule along the top -->
+  <rect x="0" y="0" width="1200" height="4" rx="2" fill="#334155" />
+  <rect x="0" y="0" width="260" height="4" rx="2" fill="url(#accent)">
+    <animate attributeName="x" values="-260;1200" dur="4.5s" repeatCount="indefinite" />
+  </rect>
+
+  <!-- Brand badge -->
+  <rect x="52" y="64" width="60" height="60" rx="14" fill="#f8fafc" />
+  <text x="82" y="102" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="24" font-weight="700" fill="#0f172a">AX</text>
+
+  <!-- Title and concise subtitle -->
+  <text x="132" y="92" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="34" font-weight="700" fill="#f8fafc" letter-spacing="-0.5">Alumnx AI Labs Assistant</text>
+  <text x="132" y="122" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" fill="#cbd5e1">Hybrid RAG · Private Resume Analysis · Live MCP Job Matching · Sentiment Analytics</text>
+
+  <!-- Subtle live status indicator -->
+  <g transform="translate(132, 152)">
+    <circle cx="6" cy="6" r="5" fill="#10b981">
+      <animate attributeName="opacity" values="1;0.45;1" dur="2.2s" repeatCount="indefinite" />
+    </circle>
+    <text x="20" y="11" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" fill="#94a3b8">Next.js 16 · Hono API (Neon Functions) · Lakebase Postgres &amp; Search · Gemini 3.1 Flash-Lite · Alumnx MCP</text>
+  </g>
+</svg>
