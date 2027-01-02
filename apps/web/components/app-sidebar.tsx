@@ -11,10 +11,8 @@ import {
   MehIcon,
   MessageSquarePlusIcon,
   MessageSquareTextIcon,
-  MoonIcon,
   RefreshCwIcon,
   SmileIcon,
-  SunIcon,
   Trash2Icon,
   XCircleIcon,
 } from "lucide-react";
@@ -80,15 +78,10 @@ export function AppSidebar() {
     removeConversation,
   } = useConversations();
 
-  const [dark, setDark] = React.useState(false);
   const [health, setHealth] = React.useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = React.useState<string | null>(null);
   const [healthLoading, setHealthLoading] = React.useState(false);
   const [creating, setCreating] = React.useState(false);
-
-  React.useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
 
   const loadHealth = React.useCallback(async () => {
     setHealthLoading(true);
@@ -106,17 +99,6 @@ export function AppSidebar() {
   React.useEffect(() => {
     void loadHealth();
   }, [loadHealth]);
-
-  function toggleTheme() {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem("alumnx-theme", next ? "dark" : "light");
-    } catch {
-      // Ignore storage errors in restricted contexts
-    }
-  }
 
   async function handleNewChat() {
     if (creating) return;
@@ -455,18 +437,6 @@ export function AppSidebar() {
                 </Button>
               </SheetContent>
             </Sheet>
-          </SidebarMenuItem>
-
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              onClick={toggleTheme}
-              tooltip={dark ? "Switch to light mode" : "Switch to dark mode"}
-              aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-              className="h-10 gap-2.5 px-2.5 md:h-9"
-            >
-              {dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
-              <span>{dark ? "Light mode" : "Dark mode"}</span>
-            </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

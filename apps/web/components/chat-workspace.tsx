@@ -106,7 +106,6 @@ const MAX_RESUME_BYTES = 4 * 1024 * 1024;
 const STARTER_PROMPTS = [
   "What programs does Alumnx AI Labs offer?",
   "When does the next cohort start?",
-  "Suggest relevant AI Engineer jobs for my resume.",
 ];
 
 function SentimentIcon({ label }: { label: SentimentLabel | null | undefined }) {
@@ -120,21 +119,18 @@ function matchScoreStyle(score: number): { tier: string; className: string } {
   if (score >= 75) {
     return {
       tier: "Strong match",
-      className:
-        "border-emerald-600/30 bg-emerald-50 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-950/60 dark:text-emerald-300",
+      className: "border-emerald-600/30 bg-emerald-50 text-emerald-800",
     };
   }
   if (score >= 50) {
     return {
       tier: "Good match",
-      className:
-        "border-amber-600/30 bg-amber-50 text-amber-900 dark:border-amber-400/30 dark:bg-amber-950/60 dark:text-amber-300",
+      className: "border-amber-600/30 bg-amber-50 text-amber-900",
     };
   }
   return {
     tier: "Partial match",
-    className:
-      "border-rose-600/30 bg-rose-50 text-rose-800 dark:border-rose-400/30 dark:bg-rose-950/60 dark:text-rose-300",
+    className: "border-rose-600/30 bg-rose-50 text-rose-800",
   };
 }
 
@@ -160,7 +156,7 @@ function JobCardList({ jobs }: { jobs: JobCardItem[] }) {
                   </CardTitle>
                   <CardDescription className="text-xs leading-snug">
                     {companyName ? (
-                      <span className="font-semibold text-blue-700 dark:text-blue-400">
+                      <span className="font-semibold text-blue-700">
                         {companyName}
                       </span>
                     ) : null}

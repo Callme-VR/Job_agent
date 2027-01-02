@@ -13,17 +13,6 @@ export const metadata: Metadata = {
     "Explore Alumnx AI Labs programs, match your resume to live job openings, and review conversation sentiment, tokens, and costs.",
 };
 
-const themeInitScript = `(function () {
-  try {
-    var saved = localStorage.getItem("alumnx-theme");
-    if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  } catch (e) {}
-})();`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -32,12 +21,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      suppressHydrationWarning
       className={cn("font-sans", figtree.variable, interHeading.variable)}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
       <body className="flex min-h-dvh flex-col bg-sidebar text-foreground">
         <AppShell>{children}</AppShell>
       </body>
