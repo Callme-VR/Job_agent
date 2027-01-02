@@ -73,9 +73,14 @@ Copy `.env.example` to `.env.local` at the repository root and fill in the real 
 DATABASE_URL=postgresql://USER:PASSWORD@HOST-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require
 DATABASE_URL_UNPOOLED=postgresql://USER:PASSWORD@HOST.us-east-2.aws.neon.tech/neondb?sslmode=require
 
-GEMINI_API_KEY=<your-google-gemini-api-key>
+# Alumnx FDE Talent Hunt Gemini key (requires GEMINI_BASE_URL!)
+GEMINI_FDE_TALENT_HUNT_KEY=<your-fde-talent-hunt-key>
+GEMINI_BASE_URL=https://fde-talent-hunt-geminikeys.onrender.com
+# Optional if using a direct Google AI Studio key instead:
+# GEMINI_API_KEY=<your-google-gemini-api-key>
 GEMINI_FAST_MODEL=gemini-3.1-flash-lite
 GEMINI_SYNTH_MODEL=gemini-3.1-flash-lite
+GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
 EMBEDDING_MODEL=gemini-embedding-001
 EMBEDDING_DIMENSIONS=1024
 

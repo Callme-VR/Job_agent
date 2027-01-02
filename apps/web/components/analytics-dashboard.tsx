@@ -65,6 +65,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
   Sheet,
   SheetContent,
@@ -210,30 +211,36 @@ export function AnalyticsDashboard() {
   const aiSource = data?.feedbackSources.find((s) => s.source === "ai_evaluated");
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6">
-      {/* Header & date range controls */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-xl font-semibold tracking-tight sm:text-2xl">
-            Agent analytics
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Live conversation metrics, token consumption, estimated costs, and feedback
-            separated by Human Provided vs AI Evaluated.
-          </p>
+    <div className="flex min-w-0 flex-1 flex-col bg-background">
+      {/* Slim sticky header matching the chat workspace shell */}
+      <header className="sticky top-0 z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-card/85 px-3 py-2.5 backdrop-blur-sm sm:px-5">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+          <SidebarTrigger
+            className="size-10 shrink-0 md:size-8"
+            aria-label="Toggle navigation sidebar"
+          />
+          <Separator orientation="vertical" className="hidden h-5 sm:block" />
+          <div className="flex min-w-0 flex-col">
+            <h1 className="truncate font-heading text-sm font-semibold sm:text-base">
+              Agent analytics
+            </h1>
+            <p className="hidden truncate text-xs text-muted-foreground sm:block">
+              Conversation metrics, token costs, and Human Provided vs AI Evaluated feedback.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div
-            className="flex items-center gap-1 rounded-lg border bg-card p-1"
+            className="flex items-center gap-0.5 rounded-lg border bg-background p-0.5"
             role="group"
             aria-label="Date range"
           >
             {(
               [
                 { key: "all", label: "All time" },
-                { key: "30d", label: "30 days" },
-                { key: "7d", label: "7 days" },
+                { key: "30d", label: "30d" },
+                { key: "7d", label: "7d" },
               ] as const
             ).map((opt) => (
               <Button
@@ -243,7 +250,7 @@ export function AnalyticsDashboard() {
                 variant={range === opt.key ? "default" : "ghost"}
                 onClick={() => setRange(opt.key)}
                 aria-pressed={range === opt.key}
-                className="h-8 px-3 text-xs"
+                className="h-9 px-2.5 text-xs md:h-8"
               >
                 {opt.label}
               </Button>
@@ -255,17 +262,19 @@ export function AnalyticsDashboard() {
             size="sm"
             onClick={() => void loadAnalytics(range)}
             disabled={loading}
-            className="h-10 gap-1.5"
+            className="h-10 gap-1.5 px-3 md:h-9"
           >
             <RefreshCwIcon
               data-icon="inline-start"
               className={loading ? "animate-spin" : undefined}
               aria-hidden="true"
             />
-            Refresh
+            <span className="hidden sm:inline">Refresh</span>
           </Button>
         </div>
-      </div>
+      </header>
+
+      <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 flex-col gap-5 p-3 sm:gap-6 sm:p-5 lg:p-6">
 
       {error ? (
         <Alert variant="destructive">
@@ -276,7 +285,7 @@ export function AnalyticsDashboard() {
       ) : null}
 
       {/* KPI row (live DB numbers only, zero fake deltas) */}
-      <section aria-label="Key metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Key metrics" className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {loading && !data ? (
           Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-24 w-full rounded-xl" />
@@ -341,9 +350,9 @@ export function AnalyticsDashboard() {
       {/* Core Scope 3 charts */}
       {data && data.kpis.totalConversations > 0 ? (
         <>
-          <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {/* Question Types */}
-            <Card className="lg:col-span-1">
+            <Card className="min-w-0">
               <CardHeader>
                 <CardTitle className="text-base">Question types asked</CardTitle>
                 <CardDescription>
@@ -375,7 +384,7 @@ export function AnalyticsDashboard() {
             </Card>
 
             {/* Sentiment Distribution */}
-            <Card className="lg:col-span-1">
+            <Card className="min-w-0">
               <CardHeader>
                 <CardTitle className="text-base">Sentiment distribution</CardTitle>
                 <CardDescription>
@@ -425,7 +434,7 @@ export function AnalyticsDashboard() {
             </Card>
 
             {/* Feedback Source: Human Provided vs AI Evaluated */}
-            <Card className="lg:col-span-1">
+            <Card className="min-w-0 md:col-span-2 xl:col-span-1">
               <CardHeader>
                 <CardTitle className="text-base">Feedback source split</CardTitle>
                 <CardDescription>
@@ -481,8 +490,8 @@ export function AnalyticsDashboard() {
           </section>
 
           {/* Cost trend + stage breakdown */}
-          <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card>
+          <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <Card className="min-w-0">
               <CardHeader>
                 <CardTitle className="text-base">Daily token and cost trend</CardTitle>
                 <CardDescription>
@@ -536,7 +545,7 @@ export function AnalyticsDashboard() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="min-w-0">
               <CardHeader>
                 <CardTitle className="text-base">Stage-wise token usage</CardTitle>
                 <CardDescription>
@@ -584,7 +593,7 @@ export function AnalyticsDashboard() {
           </section>
 
           {/* Conversation-level analytics table */}
-          <Card>
+          <Card className="min-w-0">
             <CardHeader>
               <CardTitle className="text-base">Recent conversations</CardTitle>
               <CardDescription>
@@ -759,6 +768,7 @@ export function AnalyticsDashboard() {
           ) : null}
         </SheetContent>
       </Sheet>
-    </main>
+      </div>
+    </div>
   );
 }

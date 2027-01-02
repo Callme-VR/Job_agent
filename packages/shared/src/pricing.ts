@@ -7,8 +7,10 @@ export interface ModelPricing {
 }
 
 export const MODEL_PRICING_USD_PER_1M: Record<string, ModelPricing> = {
-  // Primary model (official Google AI paid-tier pricing, verified Dec 2026)
+  // Primary model & fallback supported by Alumnx FDE Talent Hunt proxy (verified Jan 2027)
   "gemini-3.1-flash-lite": { inputPer1M: 0.25, outputPer1M: 1.5 },
+  "gemini-3.5-flash-lite": { inputPer1M: 0.3, outputPer1M: 2.5 },
+  "gemini-3.6-flash": { inputPer1M: 1.5, outputPer1M: 7.5 },
   // Legacy / optional historical entries for usage log compatibility
   "gemini-2.5-flash": { inputPer1M: 0.3, outputPer1M: 2.5 },
   "gemini-2.5-pro": { inputPer1M: 1.25, outputPer1M: 10.0 },

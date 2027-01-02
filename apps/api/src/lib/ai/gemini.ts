@@ -6,32 +6,61 @@ import {
   type StageUsageBreakdown,
 } from "@repo/shared";
 import type { z } from "zod";
-import { getEmbeddingDimensions, getEmbeddingModel } from "../env.js";
+import {
+  getEmbeddingDimensions,
+  getEmbeddingModel,
+  getFallbackModel,
+  getGeminiApiKey,
+  getGeminiBaseUrl,
+} from "../env.js";
 import { log } from "../logger.js";
 
 /**
  * Unified Google Gemini SDK (`@google/genai`) wrapper.
  * EVERY Gemini LLM & embedding call MUST pass through this module.
  *
+ * Supports the Alumnx FDE Talent Hunt Gemini proxy (`GEMINI_FDE_TALENT_HUNT_KEY`
+ * + `httpOptions.baseUrl = https://fde-talent-hunt-geminikeys.onrender.com`)
+ * as well as direct Google AI Studio keys (`GEMINI_API_KEY`).
+ *
  * Captures stage, model, input tokens, output tokens, estimated USD cost,
  * and latency_ms, and persists each call into `llm_usage_events`.
  */
 
+const MAX_REQUEST_BYTES = 180_000; // Keep safe headroom under proxy's 200 KB cap
+const MAX_OUTPUT_TOKENS_CAP = 4096; // Proxy limit includes thinking tokens
+const EMBED_BATCH_SIZE_001 = 100; // Proxy allows up to 100 texts/call for gemini-embedding-001
+
 let _genai: GoogleGenAI | null = null;
-let _cachedApiKey = "";
+let _cachedClientKey = "";
 
 function getGenAiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey = getGeminiApiKey();
   if (!apiKey) {
     throw new Error(
-      "GEMINI_API_KEY is not configured. Add your Google Gemini API key to .env.local and redeploy.",
+      "GEMINI_API_KEY is not configured. Set GEMINI_FDE_TALENT_HUNT_KEY (and GEMINI_BASE_URL) or GEMINI_API_KEY in .env.local and redeploy.",
     );
   }
 
-  if (_genai && _cachedApiKey === apiKey) return _genai;
-  _genai = new GoogleGenAI({ apiKey });
-  _cachedApiKey = apiKey;
+  const baseUrl = getGeminiBaseUrl();
+  const cacheKey = `${apiKey}::${baseUrl ?? ""}`;
+  if (_genai && _cachedClientKey === cacheKey) return _genai;
+
+  _genai = new GoogleGenAI({
+    apiKey,
+    ...(baseUrl ? { httpOptions: { baseUrl } } : {}),
+  });
+  _cachedClientKey = cacheKey;
   return _genai;
+}
+
+function trimPromptToByteLimit(prompt: string, systemInstruction?: string): string {
+  const sysBytes = systemInstruction ? Buffer.byteLength(systemInstruction, "utf8") : 0;
+  const maxPromptBytes = Math.max(8_000, MAX_REQUEST_BYTES - sysBytes - 4_000);
+  if (Buffer.byteLength(prompt, "utf8") <= maxPromptBytes) return prompt;
+  // Preserve the tail (latest message & instructions) when trimming oversized history
+  const buf = Buffer.from(prompt, "utf8");
+  return buf.subarray(buf.length - maxPromptBytes).toString("utf8");
 }
 
 export interface LoggedCallParams {
@@ -43,6 +72,7 @@ export interface LoggedCallParams {
   messageId?: string;
   jsonMode?: boolean;
   temperature?: number;
+  maxOutputTokens?: number;
 }
 
 export interface LoggedCallResult {
@@ -78,7 +108,12 @@ async function persistUsage(
 export async function callGeminiLogged(params: LoggedCallParams): Promise<LoggedCallResult> {
   const client = getGenAiClient();
   const started = Date.now();
-  const fallbackModel = process.env.GEMINI_FALLBACK_MODEL?.trim() || "gemini-3.1-flash-lite";
+  const fallbackModel = getFallbackModel();
+  const safePrompt = trimPromptToByteLimit(params.prompt, params.systemInstruction);
+  const maxOutputTokens = Math.min(
+    MAX_OUTPUT_TOKENS_CAP,
+    params.maxOutputTokens ?? MAX_OUTPUT_TOKENS_CAP,
+  );
   const attempts: Array<{ model: string; waitMs: number }> = [
     { model: params.model, waitMs: 0 },
     { model: params.model, waitMs: 800 },
@@ -96,10 +131,11 @@ export async function callGeminiLogged(params: LoggedCallParams): Promise<Logged
     try {
       response = await client.models.generateContent({
         model: attempt.model,
-        contents: params.prompt,
+        contents: safePrompt,
         config: {
           systemInstruction: params.systemInstruction,
           temperature: params.temperature ?? 0.2,
+          maxOutputTokens,
           responseMimeType: params.jsonMode ? "application/json" : undefined,
         },
       });
@@ -108,14 +144,19 @@ export async function callGeminiLogged(params: LoggedCallParams): Promise<Logged
     } catch (err) {
       lastErr = err;
       const msg = err instanceof Error ? err.message : String(err);
+      // Do not retry monthly budget exhaustion; retrying wastes requests
+      const isBudgetExhausted = msg.toLowerCase().includes("monthly budget");
       const isRetryableOrDeprecated =
-        msg.includes("503") ||
-        msg.includes("UNAVAILABLE") ||
-        msg.includes("429") ||
-        msg.includes("RESOURCE_EXHAUSTED") ||
-        msg.includes("404") ||
-        msg.includes("NOT_FOUND") ||
-        msg.includes("high demand");
+        !isBudgetExhausted &&
+        (msg.includes("502") ||
+          msg.includes("BAD_GATEWAY") ||
+          msg.includes("503") ||
+          msg.includes("UNAVAILABLE") ||
+          msg.includes("429") ||
+          msg.includes("RESOURCE_EXHAUSTED") ||
+          msg.includes("404") ||
+          msg.includes("NOT_FOUND") ||
+          msg.includes("high demand"));
       if (!isRetryableOrDeprecated) {
         log.errorBlock("gemini", err, { stage: params.stage, model: attempt.model });
         throw err;
@@ -208,15 +249,28 @@ export async function embedTextsLogged(
   const client = getGenAiClient();
 
   const vectors: number[][] = [];
-  for (const input of inputs) {
+  // gemini-embedding-001 supports up to 100 texts per call (crucial for 30 RPM proxy limit).
+  // gemini-embedding-2 must be sent 1 text per call.
+  const batchSize = model === "gemini-embedding-2" ? 1 : EMBED_BATCH_SIZE_001;
+  for (let i = 0; i < inputs.length; i += batchSize) {
+    const batch = inputs.slice(i, i + batchSize);
     const res = await client.models.embedContent({
       model,
-      contents: input,
+      contents: batch.length === 1 ? batch[0]! : batch,
       config: { outputDimensionality: dimensions },
     });
-    const values = res.embeddings?.[0]?.values;
-    if (!values) throw new Error("Google Gemini embedContent returned an empty vector.");
-    vectors.push(values);
+    const embeddings = res.embeddings ?? [];
+    if (embeddings.length !== batch.length) {
+      throw new Error(
+        `Google Gemini embedContent returned ${embeddings.length} vectors for ${batch.length} inputs.`,
+      );
+    }
+    for (const item of embeddings) {
+      if (!item.values) {
+        throw new Error("Google Gemini embedContent returned an empty vector.");
+      }
+      vectors.push(item.values);
+    }
   }
 
   const approxTokens = Math.ceil(inputs.join(" ").length / 4);

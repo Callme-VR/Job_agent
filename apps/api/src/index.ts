@@ -73,9 +73,19 @@ app.onError((err, c) => {
     return c.json(
       {
         error:
-          "GEMINI_API_KEY appears invalid. Verify the key in .env.local and redeploy.",
+          "Gemini API key appears invalid (or GEMINI_BASE_URL is missing for the FDE Talent Hunt proxy). Verify GEMINI_FDE_TALENT_HUNT_KEY and GEMINI_BASE_URL in .env.local and redeploy.",
       },
       401,
+    );
+  }
+
+  if (raw.toLowerCase().includes("monthly budget")) {
+    return c.json(
+      {
+        error:
+          "Monthly FDE Talent Hunt Gemini budget (₹50 / ~$0.55) has been reached. Check usage at /v1/usage.",
+      },
+      429,
     );
   }
 
@@ -152,8 +162,10 @@ app.get("/health/deep", async (c) => {
   checks.gemini = {
     ok: status.geminiConfigured,
     detail: status.geminiConfigured
-      ? "google_genai"
-      : "GEMINI_API_KEY not set",
+      ? status.geminiBaseUrlConfigured
+        ? "google_genai (custom base URL)"
+        : "google_genai"
+      : "GEMINI_FDE_TALENT_HUNT_KEY / GEMINI_API_KEY not set",
   };
   checks.realtime = {
     ok: status.realtimeConfigured,

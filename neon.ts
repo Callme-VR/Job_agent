@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { defineConfig } from "@neon/config/v1";
 
 /**
@@ -9,7 +10,8 @@ import { defineConfig } from "@neon/config/v1";
  * - functions.api: Long-running Node.js 24 Hono API (slug must match ^[a-z0-9]{1,20}$)
  * - preview.realtime: Live SQL queries over conversations/messages/analytics
  *
- * LLM provider: Google Gemini via `@google/genai` (`GEMINI_API_KEY`) — Neon AI Gateway removed.
+ * LLM provider: Google Gemini via `@google/genai` (`GEMINI_FDE_TALENT_HUNT_KEY` + `GEMINI_BASE_URL`,
+ * or direct `GEMINI_API_KEY`).
  * Deploy with: `neon deploy --env .env.local`
  */
 export default defineConfig({
@@ -23,7 +25,16 @@ export default defineConfig({
       name: "alumnx fde api",
       source: "apps/api/src/index.ts",
       env: {
-        // Google Gemini API key (Google AI Studio or Alumnx Gemini API credits)
+        // Alumnx FDE Talent Hunt Gemini proxy key & base URL (preferred)
+        GEMINI_FDE_TALENT_HUNT_KEY: {
+          value: process.env.GEMINI_FDE_TALENT_HUNT_KEY,
+          required: false,
+        },
+        GEMINI_BASE_URL: {
+          value: process.env.GEMINI_BASE_URL,
+          required: false,
+        },
+        // Optional direct Google AI Studio key fallback
         GEMINI_API_KEY: { value: process.env.GEMINI_API_KEY, required: false },
         // Personal Alumnx Jobs MCP server URL (server-side ONLY, never exposed to browser)
         ALUMNX_MCP_URL: { value: process.env.ALUMNX_MCP_URL, required: false },
@@ -41,6 +52,10 @@ export default defineConfig({
         },
         GEMINI_SYNTH_MODEL: {
           value: process.env.GEMINI_SYNTH_MODEL,
+          required: false,
+        },
+        GEMINI_FALLBACK_MODEL: {
+          value: process.env.GEMINI_FALLBACK_MODEL,
           required: false,
         },
         EMBEDDING_MODEL: {

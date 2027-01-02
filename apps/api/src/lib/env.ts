@@ -24,12 +24,36 @@ export function getStorageBucketName(): string {
   return process.env.NEON_STORAGE_BUCKET?.trim() || "resumes";
 }
 
+export const FDE_GEMINI_BASE_URL = "https://fde-talent-hunt-geminikeys.onrender.com";
+
+export function getGeminiApiKey(): string {
+  return (
+    process.env.GEMINI_FDE_TALENT_HUNT_KEY?.trim() ||
+    process.env.GEMINI_API_KEY?.trim() ||
+    ""
+  );
+}
+
+export function getGeminiBaseUrl(): string | undefined {
+  const explicit = process.env.GEMINI_BASE_URL?.trim();
+  if (explicit) return explicit;
+  // Auto-apply the Alumnx proxy base URL whenever the Talent Hunt key env var is set
+  if (process.env.GEMINI_FDE_TALENT_HUNT_KEY?.trim()) {
+    return FDE_GEMINI_BASE_URL;
+  }
+  return undefined;
+}
+
 export function getFastModel(): string {
   return process.env.GEMINI_FAST_MODEL?.trim() || "gemini-3.1-flash-lite";
 }
 
 export function getSynthModel(): string {
   return process.env.GEMINI_SYNTH_MODEL?.trim() || "gemini-3.1-flash-lite";
+}
+
+export function getFallbackModel(): string {
+  return process.env.GEMINI_FALLBACK_MODEL?.trim() || "gemini-3.5-flash-lite";
 }
 
 export function getEmbeddingModel(): string {
@@ -42,7 +66,7 @@ export function getEmbeddingDimensions(): number {
 }
 
 export function getServiceStatus() {
-  const geminiConfigured = Boolean(process.env.GEMINI_API_KEY?.trim());
+  const geminiConfigured = Boolean(getGeminiApiKey());
   return {
     postgresConfigured: Boolean(process.env.DATABASE_URL?.trim()),
     objectStorageConfigured: Boolean(
@@ -51,6 +75,7 @@ export function getServiceStatus() {
         process.env.AWS_ENDPOINT_URL_S3?.trim(),
     ),
     geminiConfigured,
+    geminiBaseUrlConfigured: Boolean(getGeminiBaseUrl()),
     activeLlmProvider: geminiConfigured ? "google_genai" : "unconfigured",
     realtimeConfigured: Boolean(
       process.env.NEON_REALTIME_SECRET?.trim() &&

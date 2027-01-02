@@ -27,12 +27,24 @@ const API_BASE = (
 ).replace(/\/$/, "");
 
 const JUDGE_MODEL = process.env.GEMINI_FAST_MODEL?.trim() || "gemini-3.1-flash-lite";
-const apiKey = process.env.GEMINI_API_KEY?.trim();
+const apiKey =
+  process.env.GEMINI_FDE_TALENT_HUNT_KEY?.trim() ||
+  process.env.GEMINI_API_KEY?.trim();
 if (!apiKey) {
-  console.error("ERROR: GEMINI_API_KEY is required in .env.local to run LLM-as-a-Judge evals.");
+  console.error(
+    "ERROR: GEMINI_FDE_TALENT_HUNT_KEY (or GEMINI_API_KEY) is required in .env.local to run LLM-as-a-Judge evals.",
+  );
   process.exit(1);
 }
-const ai = new GoogleGenAI({ apiKey });
+const baseUrl =
+  process.env.GEMINI_BASE_URL?.trim() ||
+  (process.env.GEMINI_FDE_TALENT_HUNT_KEY?.trim()
+    ? "https://fde-talent-hunt-geminikeys.onrender.com"
+    : undefined);
+const ai = new GoogleGenAI({
+  apiKey,
+  ...(baseUrl ? { httpOptions: { baseUrl } } : {}),
+});
 
 interface JudgeResult {
   score: number; // 0..1
